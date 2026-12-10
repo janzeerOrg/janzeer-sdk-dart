@@ -3,6 +3,12 @@
 All notable changes to `janzeer_sdk` are documented here ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [SemVer](https://semver.org/)).
 
+## 0.1.15 — 2026-12-10
+
+Verified against node **0.1.16** (API 1.1.0 / protocol 3.4.0). No library change.
+
+- Docs only: the README describes the network as a permissionless Layer-1.
+
 ## 0.1.14 — 2026-12-06
 
 Verified against node **0.1.16** (API 1.1.0 / protocol 3.4.0). No library change.

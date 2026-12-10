@@ -1,6 +1,6 @@
 # janzeer_sdk
 
-Official Dart SDK for the [Janzeer](https://janzeer.org) blockchain — a stake-free, permissionless Layer-1
+Official Dart SDK for the [Janzeer](https://janzeer.org) blockchain — a permissionless Layer-1
 with instant finality. Wallet keys and signing, transaction builders, a typed REST client, JSON-RPC over HTTP
 and WebSocket subscriptions. Pure Dart (no Flutter dependency) with Flutter helpers; non-custodial by
 construction: keys never leave your process, the node only verifies.
