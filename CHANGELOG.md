@@ -3,6 +3,14 @@
 All notable changes to `janzeer_sdk` are documented here ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [SemVer](https://semver.org/)).
 
+## 0.1.16 — 2026-12-22
+
+Verified against node **0.1.16** (API 1.1.0 / protocol 3.4.0).
+
+- **Fixed: `formatJnz` printed `-0 JNZ`.** A negative amount that is zero after the cut (`formatJnz('-0.001', decimals: 2)`, or `'-0'`) now prints `0 JNZ`. Amounts that are not zero keep their sign.
+- **`formatJnz` with a negative `decimals` throws `ArgumentError`.** It used to fail with a `RangeError` from inside the function, or pass silently for an amount without a fraction.
+- **Shared formatting vectors.** `amount-format-vectors.json` from the conformance repository is vendored and tested: 45 formatting cases, 12 inputs that must be rejected, 8 parsing cases. All five SDKs print the same strings.
+
 ## 0.1.15 — 2026-12-10
 
 Verified against node **0.1.16** (API 1.1.0 / protocol 3.4.0). No library change.

@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'dart:io';
 import 'package:janzeer_sdk/janzeer_sdk.dart';
 import 'package:test/test.dart';
 
@@ -26,5 +28,41 @@ void main() {
     expect(compareAmounts('1.10', '1.1'), 0);
     expect(addAmounts('1.25', '0.01'), '1.26000000');
     expect(subAmounts('100', '1.26'), '98.74000000');
+  });
+
+  group('amount-format vectors', () {
+    final v = jsonDecode(
+            File('test/vectors/amount-format-vectors.json').readAsStringSync())
+        as Map<String, dynamic>;
+    test('formatJnz prints exactly the expected strings', () {
+      for (final c in (v['format'] as List).cast<Map<String, dynamic>>()) {
+        expect(
+            formatJnz(c['amount'] as String,
+                decimals: (c['decimals'] as int?) ?? 8,
+                trim: (c['trim'] as bool?) ?? true,
+                ticker: (c['ticker'] as bool?) ?? true,
+                group: (c['group'] as bool?) ?? false),
+            c['expected'],
+            reason: jsonEncode(c));
+      }
+    });
+    test('what is not an amount is rejected', () {
+      for (final a in (v['rejectedAmounts'] as List).cast<String>()) {
+        expect(() => formatJnz(a), throwsA(anything), reason: jsonEncode(a));
+      }
+    });
+    test('a negative number of decimals is rejected', () {
+      for (final d in (v['rejectedDecimals'] as List).cast<int>()) {
+        expect(() => formatJnz('1.5', decimals: d), throwsArgumentError);
+        expect(() => formatJnz('1.5', decimals: d, trim: false),
+            throwsArgumentError);
+      }
+    });
+    test('parseJnz', () {
+      for (final c in (v['parse'] as List).cast<Map<String, dynamic>>()) {
+        expect(parseJnz(c['input'] as String), c['expected'],
+            reason: c['input'] as String);
+      }
+    });
   });
 }

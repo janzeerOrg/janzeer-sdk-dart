@@ -66,19 +66,25 @@ String fromScaledLong(BigInt scaled) {
 }
 
 /// Human-readable JNZ amount: `formatJnz('1.50000000')` → `'1.5 JNZ'`. Truncates (never rounds) beyond
-/// [decimals]; [trim] drops trailing zeros; [group] inserts thousands separators.
+/// [decimals]; [trim] drops trailing zeros; [group] inserts thousands separators. A negative [decimals] throws
+/// [ArgumentError]; an amount that is zero after the cut carries no minus sign.
 String formatJnz(Object amount,
     {int decimals = c.decimals,
     bool trim = true,
     bool ticker = true,
     bool group = false}) {
+  if (decimals < 0) {
+    throw ArgumentError.value(decimals, 'decimals', 'must be 0 or more');
+  }
   final s = normalizeAmount(amount);
-  final neg = s.startsWith('-');
+  var neg = s.startsWith('-');
   final t = neg ? s.substring(1) : s;
   final dot = t.indexOf('.');
   var intPart = dot < 0 ? t : t.substring(0, dot);
   var frac = dot < 0 ? '' : t.substring(dot + 1);
   if (frac.length > decimals) frac = frac.substring(0, decimals);
+  // what is left after the cut is zero: "-0 JNZ" is not an amount anyone has
+  if (neg && !RegExp('[1-9]').hasMatch(intPart + frac)) neg = false;
   if (trim) {
     frac = frac.replaceFirst(RegExp(r'0+$'), '');
   } else if (frac.length < decimals) {
