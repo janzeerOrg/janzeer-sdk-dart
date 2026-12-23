@@ -56,7 +56,8 @@ Libraries: `janzeer_sdk.dart` (everything), `vault.dart`, `isolate.dart` (VM/Flu
 
 Dart VM, Flutter (Android, iOS, desktop) and Flutter web / Dart web (`isolate.dart` is VM-only; the plain
 synchronous calls work everywhere). Networking through `package:http` and `package:web_socket_channel`. All
-cryptography is pure Dart (`pointycastle`).
+cryptography is pure Dart: hashes and key derivation from `hashlib`, AES-GCM from `cipherlib`, and the SDK's own
+secp256k1 signing (`lib/src/secp256k1.dart`), all proven against the node by the shared conformance vectors.
 
 ## Compatibility
 

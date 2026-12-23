@@ -3,6 +3,16 @@
 All notable changes to `janzeer_sdk` are documented here ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [SemVer](https://semver.org/)).
 
+## 0.1.18 — unreleased (branch `drop-pointycastle`)
+
+Verified against node **0.1.17** (API 1.1.0 / protocol 3.4.0). No public API change; every key, address, hash and signature is identical, bit for bit.
+
+- **The SDK no longer depends on `pointycastle`**, which is unmaintained (its repository asks for a new maintainer; last release February 2025) and failed pub.dev's WebAssembly check.
+- **Hashes, HMAC and PBKDF2** now come from `hashlib`; **AES-GCM** (the vault) from `cipherlib`. A vault written by an older SDK opens with this one, and the other way round.
+- **secp256k1 signing is the SDK's own code** (`lib/src/secp256k1.dart`): public key from a private key, ECDSA with the RFC 6979 nonce and low-S, verification. Proven by the shared conformance vectors, by 3,000 random cases compared with the previous implementation, and by the same checks compiled to JavaScript and to WebAssembly.
+- One intended difference from the previous implementation: for a digest exactly equal to the group order (a 1 in 2^256 event) the nonce now follows RFC 6979 and the node's library; `pointycastle` deviated there.
+- Compiled code is faster: deriving the seed from a phrase takes about 6 ms instead of about 420 ms on a desktop, signing about 3 ms.
+
 ## 0.1.17 — 2026-12-23
 
 Verified against node **0.1.17** (API 1.1.0 / protocol 3.4.0). No library change.

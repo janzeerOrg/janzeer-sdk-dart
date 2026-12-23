@@ -4,15 +4,16 @@ import 'dart:typed_data';
 
 import 'package:janzeer_sdk/src/bytes.dart';
 import 'package:janzeer_sdk/src/hashes.dart';
-import 'package:pointycastle/export.dart';
+import 'package:hashlib/hashlib.dart' as hl;
 import 'package:test/test.dart';
 
-/// The generic derivator the SDK used before: the reference the fast implementation must equal.
+/// A generic derivator from another library: the reference the fast implementation must equal.
 Uint8List reference(
         Uint8List password, Uint8List salt, int iterations, int dkLen) =>
-    (PBKDF2KeyDerivator(HMac(SHA256Digest(), 64))
-          ..init(Pbkdf2Parameters(salt, iterations, dkLen)))
-        .process(password);
+    hl.sha256
+        .pbkdf2(salt, iterations: iterations, keyLength: dkLen)
+        .convert(password)
+        .bytes;
 
 Uint8List ascii(String s) => Uint8List.fromList(utf8.encode(s));
 
