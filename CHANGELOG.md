@@ -3,7 +3,7 @@
 All notable changes to `janzeer_sdk` are documented here ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 [SemVer](https://semver.org/)).
 
-## 0.1.18 — unreleased (branch `drop-pointycastle`)
+## 0.1.18 — 2026-12-23
 
 Verified against node **0.1.17** (API 1.1.0 / protocol 3.4.0). No public API change; every key, address, hash and signature is identical, bit for bit.
 
