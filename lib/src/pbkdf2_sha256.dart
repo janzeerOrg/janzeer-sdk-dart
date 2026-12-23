@@ -1,5 +1,5 @@
 /// PBKDF2-HMAC-SHA256 written for speed: the two HMAC pad blocks are compressed ONCE, so every round costs exactly two
-/// SHA-256 compressions on preallocated 32-bit word buffers. The generic pointycastle derivator needed about 4 s on a
+/// SHA-256 compressions on preallocated 32-bit word buffers. A generic derivator needed about 4 s on a
 /// desktop and 15-20 s on a phone for the vault's 250 000 rounds; this one is byte-for-byte identical in output
 /// (`test/pbkdf2_test.dart` compares the two) and more than ten times faster. Works on the VM, AOT and the web
 /// (every intermediate is masked to 32 bits or stored into a `Uint32List`).

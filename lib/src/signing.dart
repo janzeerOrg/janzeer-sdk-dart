@@ -4,17 +4,14 @@ library;
 
 import 'dart:typed_data';
 
-import 'package:pointycastle/export.dart';
-
 import 'bytes.dart';
-
-final ECDomainParameters _secp256k1 = ECDomainParameters('secp256k1');
+import 'secp256k1.dart';
 
 /// secp256k1 group order `n`.
-final BigInt curveOrder = _secp256k1.n;
+final BigInt curveOrder = secp256k1Order;
 
 /// Compressed (33-byte) public key for a private scalar.
-Uint8List compressedPublicKey(BigInt d) => (_secp256k1.G * d)!.getEncoded(true);
+Uint8List compressedPublicKey(BigInt d) => secp256k1PublicKey(d);
 
 /// Compressed public key (hex) from a private key (hex).
 String privateToPublic(String privateKeyHex) =>
@@ -35,12 +32,8 @@ bool isValidPrivateKey(String privateKeyHex) {
 /// Sign a 32-byte digest (hex) with a private key (hex): RFC-6979 (HMAC-SHA256 k), low-S, DER, Base64.
 String signHash(String hashHex, String privateKeyHex) {
   final d = bytesToBigInt(hexToBytes(privateKeyHex));
-  final signer = ECDSASigner(null, HMac(SHA256Digest(), 64))
-    ..init(true, PrivateKeyParameter(ECPrivateKey(d, _secp256k1)));
-  final sig = signer.generateSignature(hexToBytes(hashHex)) as ECSignature;
-  var s = sig.s;
-  if (s.compareTo(curveOrder >> 1) > 0) s = curveOrder - s; // canonical low-S
-  return bytesToBase64(derEncode(sig.r, s));
+  final (r, s) = secp256k1Sign(d, hexToBytes(hashHex));
+  return bytesToBase64(derEncode(r, s));
 }
 
 /// Verify a Base64 DER signature over a digest (hex) with a compressed public key (hex).
@@ -48,11 +41,7 @@ bool verifyHash(String hashHex, String signatureBase64, String publicKeyHex) {
   try {
     final (r, s) = derDecode(base64ToBytes(signatureBase64));
     if (s > (curveOrder >> 1)) return false; // the node rejects high-S
-    final q = _secp256k1.curve.decodePoint(hexToBytes(publicKeyHex));
-    if (q == null) return false;
-    final verifier = ECDSASigner(null, HMac(SHA256Digest(), 64))
-      ..init(false, PublicKeyParameter(ECPublicKey(q, _secp256k1)));
-    return verifier.verifySignature(hexToBytes(hashHex), ECSignature(r, s));
+    return secp256k1Verify(hexToBytes(publicKeyHex), hexToBytes(hashHex), r, s);
   } on Object {
     return false;
   }

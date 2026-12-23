@@ -15,6 +15,10 @@ a public issue for anything that could affect users' funds. We acknowledge repor
   compromised random number generator cannot leak the key through signing. Key *generation*
   (`Mnemonic.generate`, `Account.random`) does need a good RNG — `crypto.getRandomValues` on every supported
   platform.
-- All cryptography is pure Dart from `pointycastle`; the SDK adds no primitive of its own.
+- All cryptography is pure Dart. Hashes, HMAC and PBKDF2 come from `hashlib`, AES-GCM from `cipherlib`. The secp256k1
+  ECDSA signing (RFC 6979, low-S) and the fast PBKDF2-HMAC-SHA256 loop are the SDK's own code, on Dart's `BigInt`
+  and 32-bit words. Both are tested bit for bit against the node's vectors and against an independent implementation.
+- The signing code does not run in constant time (no `BigInt` code does). Do not sign on a machine where an
+  attacker can measure your process.
 - The SDK trusts the node it talks to for chain data. Use HTTPS/WSS to a node you operate or trust; balances and
   finality answers come from that node.

@@ -6,7 +6,7 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
-import 'package:pointycastle/export.dart';
+import 'package:cipherlib/cipherlib.dart' show AES;
 
 import 'hashes.dart';
 
@@ -70,12 +70,9 @@ Uint8List _key(String password, Uint8List salt) => pbkdf2Sha256(
 VaultBlob encryptVault(String secret, String password) {
   final salt = _random(16);
   final iv = _random(12);
-  final cipher = GCMBlockCipher(AESEngine())
-    ..init(
-        true,
-        AEADParameters(
-            KeyParameter(_key(password, salt)), 128, iv, Uint8List(0)));
-  final ct = cipher.process(Uint8List.fromList(utf8.encode(secret)));
+  final ct = AES(_key(password, salt))
+      .gcm()
+      .encrypt(Uint8List.fromList(utf8.encode(secret)), nonce: iv);
   return VaultBlob(
       salt: base64.encode(salt), iv: base64.encode(iv), ct: base64.encode(ct));
 }
@@ -83,12 +80,10 @@ VaultBlob encryptVault(String secret, String password) {
 /// Open a blob. Throws [VaultException] when the password is wrong or the blob was tampered with.
 String decryptVault(VaultBlob blob, String password) {
   try {
-    final cipher = GCMBlockCipher(AESEngine())
-      ..init(
-          false,
-          AEADParameters(KeyParameter(_key(password, base64.decode(blob.salt))),
-              128, base64.decode(blob.iv), Uint8List(0)));
-    return utf8.decode(cipher.process(base64.decode(blob.ct)));
+    final pt = AES(_key(password, base64.decode(blob.salt)))
+        .gcm()
+        .decrypt(base64.decode(blob.ct), nonce: base64.decode(blob.iv));
+    return utf8.decode(pt);
   } on VaultException {
     rethrow;
   } on Object catch (e) {
